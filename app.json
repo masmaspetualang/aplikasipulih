@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "obatreeminder",
+    "name": "Pulih",
     "slug": "obatreeminder",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -17,7 +17,8 @@
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.masmaspemula.pulihapps"
     },
     "web": {
       "output": "server",
@@ -32,11 +33,31 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
+      ],
+      "expo-secure-store",
+      "expo-image",
+      "expo-video",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Pulih menggunakan akses galeri untuk memilih foto profil dan video edukasi.",
+          "microphonePermission": false
+        }
       ]
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "7ef3fdc4-6981-48ae-8388-50395df3e2ad"
+      }
     }
   }
 }
