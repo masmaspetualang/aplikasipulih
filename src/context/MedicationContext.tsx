@@ -3,6 +3,7 @@ import { useAuth } from '@/context/AuthContext';
 import { supabase } from '@/lib/supabase';
 import { HistoryRecord } from '@/types/history';
 import { Medication, TodayDose } from '@/types/medication';
+import { syncMedicationNotifications } from '@/lib/medicationNotifications';
 import type { MedicationLogRow, MedicationRow } from '@/types/database';
 
 interface MedicationContextType {
@@ -10,6 +11,7 @@ interface MedicationContextType {
   todayDoses: TodayDose[];
   history: HistoryRecord[];
   refreshPatientData: () => void;
+  updatePatientEffect: (medicationId: string, effect: string) => Promise<void>;
   addMedication: (med: Omit<Medication, 'id' | 'createdAt' | 'updatedAt'>) => void;
   updateMedication: (id: string, updates: Partial<Medication>) => void;
   deleteMedication: (id: string) => void;
@@ -35,6 +37,7 @@ function mapMedication(row: MedicationRow): Medication {
     category: row.category ?? '',
     dosage: row.dosage,
     concentration: row.concentration ?? undefined,
+    patientEffect: row.patient_effect ?? undefined,
     form: (row.form === 'Cairan' ? 'Liquid' : row.form) as Medication['form'],
     frequency: row.frequency as Medication['frequency'],
     scheduleTimes: row.schedule_times ?? [],
@@ -74,6 +77,12 @@ export const MedicationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   const [medications, setMedications] = useState<Medication[]>([]);
   const [todayDoses, setTodayDoses] = useState<TodayDose[]>([]);
   const [history, setHistory] = useState<HistoryRecord[]>([]);
+
+  useEffect(() => {
+    void syncMedicationNotifications(role === 'patient' && userId ? medications : []).catch((error) => {
+      console.warn('[MedicationContext] Failed to sync medication reminders:', error);
+    });
+  }, [medications, role, userId]);
 
   useEffect(() => {
     let active = true;
@@ -171,6 +180,19 @@ export const MedicationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   }, [role, userId, reloadVersion]);
 
   const refreshPatientData = useCallback(() => setReloadVersion((version) => version + 1), []);
+
+  const updatePatientEffect = useCallback(async (medicationId: string, effect: string) => {
+    if (!user || role !== 'patient') throw new Error('Akun pasien tidak ditemukan.');
+    const { error } = await supabase
+      .from('medications')
+      .update({ patient_effect: effect.trim() || null })
+      .eq('id', medicationId)
+      .eq('patient_id', user.id);
+    if (error) throw error;
+    setMedications((current) => current.map((item) => item.id === medicationId
+      ? { ...item, patientEffect: effect.trim() || undefined }
+      : item));
+  }, [role, user]);
 
   const persistDoseStatus = (doseId: string, status: MedicationLogRow['status'], takenAt: string | null, snoozedUntil: string | null) => {
     if (!user || role !== 'patient') return;
@@ -395,6 +417,7 @@ export const MedicationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         todayDoses,
         history,
         refreshPatientData,
+        updatePatientEffect,
         addMedication,
         updateMedication,
         deleteMedication,

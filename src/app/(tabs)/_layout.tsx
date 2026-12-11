@@ -1,6 +1,6 @@
 import React from 'react';
 import { Tabs } from 'expo-router';
-import { Home, Pill, BookOpen, History, UserRound } from 'lucide-react-native';
+import { Home, Pill, BookOpen, History, UserRound, ClipboardList } from 'lucide-react-native';
 import { Palette, Spacing, Typography } from '@/constants/theme';
 import { useLanguage } from '@/context/LanguageContext';
 
@@ -49,6 +49,14 @@ export default function TabLayout() {
           title: t.tabs.education,
           tabBarLabel: t.tabs.education,
           tabBarIcon: ({ color }) => <BookOpen size={22} color={color} strokeWidth={2} />,
+        }}
+      />
+      <Tabs.Screen
+        name="quizzes"
+        options={{
+          title: t.tabs.quizzes,
+          tabBarLabel: t.tabs.quizzes,
+          tabBarIcon: ({ color }) => <ClipboardList size={22} color={color} strokeWidth={2} />,
         }}
       />
       <Tabs.Screen

@@ -135,7 +135,12 @@ export default function DiseaseDetailScreen() {
         <View style={styles.sourceBox}>
           <Text style={styles.sourceTitle}>Sumber edukasi</Text>
           <Text style={styles.sourceText}>{disease.sourceName || 'Sumber belum dicantumkan'}</Text>
-          {disease.sourceUrl ? <Text selectable style={styles.sourceLink}>{disease.sourceUrl}</Text> : null}
+          {disease.sourceUrl ? (
+            <TouchableOpacity onPress={() => void Linking.openURL(disease.sourceUrl!)} accessibilityRole="link" style={styles.sourceLinkButton}>
+              <ExternalLink size={13} color={Palette.primary} />
+              <Text selectable style={styles.sourceLink}>Buka referensi</Text>
+            </TouchableOpacity>
+          ) : null}
         </View>
       </View>
 
@@ -254,6 +259,7 @@ const styles = StyleSheet.create({
   sourceTitle: { ...Typography.caption, color: Palette.textMuted, fontWeight: '700' },
   sourceText: { ...Typography.bodyS, color: Palette.textSecondary, marginTop: 2 },
   sourceLink: { ...Typography.caption, color: Palette.primary, marginTop: 2 },
+  sourceLinkButton: { flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', marginTop: 2 },
   scrollContent: {
     paddingBottom: Spacing.xxxl * 2,
   },

@@ -4,39 +4,45 @@
     "slug": "obatreeminder",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
+    "icon": "./assets/Logo/Logo.png",
     "scheme": "obatreeminder",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/Logo/Logo.png"
     },
     "android": {
+      "icon": "./assets/Logo/Logo.png",
+      "permissions": ["android.permission.SCHEDULE_EXACT_ALARM"],
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+        "backgroundColor": "#FFFFFF",
+        "foregroundImage": "./assets/Logo/Logo.png"
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.masmaspemula.pulihapps"
     },
     "web": {
       "output": "server",
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./assets/Logo/Logo.png"
     },
     "plugins": [
       "expo-router",
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
-          "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "backgroundColor": "#FFFFFF",
+          "image": "./assets/Logo/Logo.png",
+          "imageWidth": 180
         }
       ],
       "expo-secure-store",
       "expo-image",
       "expo-video",
+      [
+        "expo-notifications",
+        {
+          "sounds": ["./assets/notif_alarm_obat.mp3"]
+        }
+      ],
       [
         "expo-image-picker",
         {

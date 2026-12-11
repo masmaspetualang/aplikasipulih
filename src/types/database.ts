@@ -38,6 +38,7 @@ export interface MedicationRow {
   category: string;
   dosage: string;
   concentration: string | null;
+  patient_effect: string | null;
   form: string;
   frequency: string;
   schedule_times: string[];

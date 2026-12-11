@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -7,8 +7,30 @@ import { AuthProvider } from '@/context/AuthContext';
 import { MedicationProvider } from '@/context/MedicationContext';
 import { Palette } from '@/constants/theme';
 import { NavigationDiagnostics } from '@/components/NavigationDiagnostics';
+import * as Notifications from 'expo-notifications';
+import { configureMedicationNotifications, stopMedicationAlarm } from '@/lib/medicationNotifications';
+
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    priority: Notifications.AndroidNotificationPriority.HIGH,
+    shouldPlaySound: true,
+    shouldSetBadge: false,
+    shouldShowBanner: true,
+    shouldShowList: true,
+  }),
+});
 
 export default function RootLayout() {
+  useEffect(() => {
+    void configureMedicationNotifications().catch((error) => console.warn('[Notifications] Setup failed:', error));
+    const listener = Notifications.addNotificationResponseReceivedListener((response) => {
+      void stopMedicationAlarm(response.notification.request.identifier).catch((error) => {
+        console.warn('[Notifications] Could not stop alarm:', error);
+      });
+    });
+    return () => listener.remove();
+  }, []);
+
   return (
     <SafeAreaProvider>
       <LanguageProvider>

@@ -56,6 +56,7 @@ export interface DiseaseEducation {
       secondary: string[];
     };
     complications: string[];
+    additionalContent?: string[];
     whenToSeekMedicalAttention: string[];
   };
 

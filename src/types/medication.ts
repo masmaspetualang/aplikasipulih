@@ -32,6 +32,7 @@ export interface Medication {
   category: string;
   dosage: string;
   concentration?: string;
+  patientEffect?: string;
   form: MedicationFormType;
   frequency: MedicationFrequency;
   scheduleTimes: string[]; // e.g. ["08:00", "20:00"]

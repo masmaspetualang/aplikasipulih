@@ -13,6 +13,7 @@ import type { PatientDetailsRow } from '@/types/database';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { useResponsive } from '@/hooks/useResponsive';
 import { showAlert } from '@/utils/alert';
+import { scheduleTestMedicationNotification } from '@/lib/medicationNotifications';
 
 const PROFESSIONS = ['Dokter', 'Perawat', 'Apoteker', 'Lainnya'] as const;
 const GENDERS = ['Perempuan', 'Laki-laki', 'Memilih tidak menjawab'] as const;
@@ -41,6 +42,7 @@ export function AccountProfileManager() {
   const [avatarRemoved, setAvatarRemoved] = useState(false);
   const [calendarVisible, setCalendarVisible] = useState(false);
   const [calendarMonth, setCalendarMonth] = useState(() => new Date());
+  const [testingNotification, setTestingNotification] = useState(false);
 
   const load = useCallback(async () => {
     if (!user?.id || !profile) return;
@@ -200,6 +202,18 @@ export function AccountProfileManager() {
     }
   };
 
+  const testMedicationNotification = async () => {
+    setTestingNotification(true);
+    try {
+      await scheduleTestMedicationNotification();
+      showAlert('Notifikasi uji dijadwalkan', 'Notifikasi dengan suara akan muncul dalam 10 detik. Kunci layar atau buka aplikasi lain untuk mengujinya.');
+    } catch (error) {
+      showAlert('Notifikasi belum aktif', error instanceof Error ? error.message : 'Tidak dapat menjadwalkan notifikasi.');
+    } finally {
+      setTestingNotification(false);
+    }
+  };
+
   if (loading) return <View style={[styles.loading, { paddingTop: insets.top }]}><ActivityIndicator color={Palette.primary} /></View>;
 
   return <View style={[styles.screen, { paddingTop: insets.top + Spacing.base }]}>
@@ -226,6 +240,13 @@ export function AccountProfileManager() {
         </View>
       </View>
       {isPatient ? <>
+        <View style={styles.card}>
+          <Text style={styles.sectionTitle}>Notifikasi obat</Text>
+          <Text style={styles.muted}>Pengingat mengikuti jam obat yang tercatat. Uji suara dan izin notifikasi di ponsel ini.</Text>
+          <TouchableOpacity style={{ minHeight: 44, marginTop: Spacing.md, paddingHorizontal: Spacing.md, alignItems: 'center', justifyContent: 'center', borderRadius: Radius.md, backgroundColor: Palette.primary, opacity: testingNotification ? 0.55 : 1 }} disabled={testingNotification} onPress={() => void testMedicationNotification()} accessibilityRole="button">
+            {testingNotification ? <ActivityIndicator color="#fff" /> : <Text style={{ ...Typography.button, color: '#fff' }}>Uji notifikasi (10 detik)</Text>}
+          </TouchableOpacity>
+        </View>
         <View style={styles.card}><Text style={styles.sectionTitle}>{t.profile.allergiesTitle}</Text>
           {details?.allergies?.length ? details.allergies.map((allergy, i) => <Text key={`${allergy}-${i}`} style={styles.listItem}>•  {allergy}</Text>) : <Text style={styles.muted}>{t.profile.noAllergies}</Text>}
         </View>

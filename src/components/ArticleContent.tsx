@@ -93,6 +93,18 @@ export const ArticleContent: React.FC<ArticleContentProps> = ({ disease, activeT
             ))}
           </View>
 
+          {(disease.education.additionalContent ?? []).length > 0 ? (
+            <View style={styles.card}>
+              <Text style={styles.cardHeader}>Informasi tambahan</Text>
+              {(disease.education.additionalContent ?? []).map((item, idx) => (
+                <View key={idx} style={styles.bulletRow}>
+                  <View style={styles.bulletDot} />
+                  <Text style={styles.bulletText}>{item}</Text>
+                </View>
+              ))}
+            </View>
+          ) : null}
+
         </View>
       )}
 

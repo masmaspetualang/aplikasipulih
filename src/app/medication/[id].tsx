@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -26,10 +27,12 @@ import { showAlert } from '@/utils/alert';
 export default function MedicationDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const { getMedicationById, confirmDoseTaken, todayDoses } = useMedication();
+  const { getMedicationById, confirmDoseTaken, todayDoses, updatePatientEffect } = useMedication();
   const { t } = useLanguage();
 
   const medication = getMedicationById(id);
+  const [patientEffect, setPatientEffect] = useState(medication?.patientEffect ?? '');
+  const [savingEffect, setSavingEffect] = useState(false);
 
   if (!medication) {
     return (
@@ -189,6 +192,38 @@ export default function MedicationDetailScreen() {
             <Text style={styles.notesBody}>{medication.notes}</Text>
           </View>
         ) : null}
+
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>Efek setelah minum obat</Text>
+          <Text style={styles.effectHelp}>Catat perubahan atau keluhan yang Anda rasakan. Laporan ini dapat dilihat tenaga kesehatan.</Text>
+          <TextInput
+            value={patientEffect}
+            onChangeText={setPatientEffect}
+            placeholder="Contoh: mual ringan setelah minum obat"
+            placeholderTextColor={Palette.textMuted}
+            multiline
+            textAlignVertical="top"
+            accessibilityLabel="Efek setelah minum obat"
+            style={styles.effectInput}
+          />
+          <TouchableOpacity
+            disabled={savingEffect}
+            onPress={async () => {
+              setSavingEffect(true);
+              try {
+                await updatePatientEffect(medication.id, patientEffect);
+                showAlert('Laporan tersimpan', 'Efek obat berhasil diperbarui.');
+              } catch {
+                showAlert('Gagal menyimpan', 'Periksa koneksi Anda, lalu coba lagi.');
+              } finally {
+                setSavingEffect(false);
+              }
+            }}
+            style={[styles.effectSaveButton, savingEffect && { opacity: 0.6 }]}
+          >
+            <Text style={styles.effectSaveText}>{savingEffect ? 'Menyimpan…' : 'Simpan laporan'}</Text>
+          </TouchableOpacity>
+        </View>
 
         {/* Action Buttons */}
         <View style={styles.actionsContainer}>
@@ -387,6 +422,10 @@ const styles = StyleSheet.create({
     color: Palette.textPrimary,
     lineHeight: 22,
   },
+  effectHelp: { ...Typography.bodyS, marginTop: -Spacing.sm, marginBottom: Spacing.sm },
+  effectInput: { ...Typography.bodyM, minHeight: 96, borderWidth: 1, borderColor: Palette.border, borderRadius: Radius.sm, padding: Spacing.md, color: Palette.textPrimary, backgroundColor: Palette.background },
+  effectSaveButton: { alignItems: 'center', justifyContent: 'center', backgroundColor: Palette.primary, minHeight: 44, borderRadius: Radius.md, marginTop: Spacing.sm },
+  effectSaveText: { ...Typography.button, color: '#FFFFFF' },
   actionsContainer: {
     gap: Spacing.sm,
     marginTop: Spacing.xs,
